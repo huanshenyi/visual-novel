@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ビジュアルノベルエディタ
 
-## Getting Started
+AIを使用してテキスト脚本をビジュアルノベル形式に変換・再生するWebアプリケーション。
 
-First, run the development server:
+## 機能
+
+- **脚本入力** - テキストで脚本を入力
+- **AI解析** - Claude (Amazon Bedrock) がセリフ・ナレーション・演出を自動解析
+- **ストリーミングプレビュー** - リアルタイムで変換結果を確認
+- **ビジュアルノベル再生** - タイプライター効果、自動再生、履歴表示
+
+## 技術スタック
+
+- **フレームワーク**: Next.js 16 (App Router)
+- **AI**: AI SDK + Amazon Bedrock (Claude)
+- **UI**: shadcn/ui, Framer Motion, Tailwind CSS
+- **テスト**: Vitest, Testing Library
+
+## セットアップ
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# 依存関係インストール
+pnpm install
+
+# 環境変数設定 (AWS認証情報)
+export AWS_ACCESS_KEY_ID=xxx
+export AWS_SECRET_ACCESS_KEY=xxx
+export AWS_REGION=us-east-1
+
+# 開発サーバー起動
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000 を開く
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 使い方
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. テキストエリアに脚本を入力
+   ```
+   夜明け前の森は、霧に包まれていた。
+   レイヴン「緊張しているのか」
+   リリア「大丈夫？」
+   ```
 
-## Learn More
+2. 「ビジュアルノベルに変換」をクリック
 
-To learn more about Next.js, take a look at the following resources:
+3. ストリーミングでプレビュー表示
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. 「ビジュアルノベルを再生」で再生開始
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 開発コマンド
 
-## Deploy on Vercel
+```bash
+pnpm dev        # 開発サーバー
+pnpm build      # 本番ビルド
+pnpm lint       # Lint
+pnpm test       # テスト (watch)
+pnpm test:run   # テスト (単発)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## ドキュメント
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `docs/visual-novel-design.md` - データ連携・画像設計
+- `docs/1.md` - サンプルエピソード
+
+## ライセンス
+
+MIT

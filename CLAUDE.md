@@ -1,45 +1,71 @@
-# AI-DLC and Spec-Driven Development
+# CLAUDE.md
 
-Kiro-style Spec Driven Development implementation on AI-DLC (AI Development Life Cycle)
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project Context
+## プロジェクト概要
 
-### Paths
-- Steering: `.kiro/steering/`
-- Specs: `.kiro/specs/`
+AIを使用してテキスト脚本をビジュアルノベル形式に変換するNext.jsアプリケーション。
+AI SDK (`@ai-sdk/react`) の `useObject` フックでストリーミング対応のオブジェクト生成を実装。
 
-### Steering vs Specification
+## 開発コマンド
 
-**Steering** (`.kiro/steering/`) - Guide AI with project-wide rules and context
-**Specs** (`.kiro/specs/`) - Formalize development process for individual features
+```bash
+pnpm dev          # 開発サーバー起動 (localhost:3000)
+pnpm build        # 本番ビルド
+pnpm lint         # ESLint実行
+pnpm test         # Vitest watch モード
+pnpm test:run     # Vitest 単発実行
+```
 
-### Active Specifications
-- Check `.kiro/specs/` for active specifications
-- Use `/kiro:spec-status [feature-name]` to check progress
+## アーキテクチャ
 
-## Development Guidelines
-- Think in English, generate responses in Japanese. All Markdown content written to project files (e.g., requirements.md, design.md, tasks.md, research.md, validation reports) MUST be written in the target language configured for this specification (see spec.json.language).
+### データフロー
 
-## Minimal Workflow
-- Phase 0 (optional): `/kiro:steering`, `/kiro:steering-custom`
-- Phase 1 (Specification):
-  - `/kiro:spec-init "description"`
-  - `/kiro:spec-requirements {feature}`
-  - `/kiro:validate-gap {feature}` (optional: for existing codebase)
-  - `/kiro:spec-design {feature} [-y]`
-  - `/kiro:validate-design {feature}` (optional: design review)
-  - `/kiro:spec-tasks {feature} [-y]`
-- Phase 2 (Implementation): `/kiro:spec-impl {feature} [tasks]`
-  - `/kiro:validate-impl {feature}` (optional: after implementation)
-- Progress check: `/kiro:spec-status {feature}` (use anytime)
+```
+テキスト脚本 → ScriptEditor → POST /api/parse → AI (Bedrock Claude)
+                                                    ↓ ストリーミング
+                                              Episode JSON
+                                                    ↓
+                              StreamingPreview (リアルタイムプレビュー)
+                                                    ↓ 完了後
+                              NovelPlayer (ビジュアルノベル再生)
+```
 
-## Development Rules
-- 3-phase approval workflow: Requirements → Design → Tasks → Implementation
-- Human review required each phase; use `-y` only for intentional fast-track
-- Keep steering current and verify alignment with `/kiro:spec-status`
-- Follow the user's instructions precisely, and within that scope act autonomously: gather the necessary context and complete the requested work end-to-end in this run, asking questions only when essential information is missing or the instructions are critically ambiguous.
+### コアファイル
 
-## Steering Configuration
-- Load entire `.kiro/steering/` as project memory
-- Default files: `product.md`, `tech.md`, `structure.md`
-- Custom files are supported (managed via `/kiro:steering-custom`)
+| ファイル | 役割 |
+|----------|------|
+| `lib/schemas/episode.ts` | Episode JSON スキーマ (Zod) - すべての型定義の源泉 |
+| `app/api/parse/route.ts` | AI解析APIエンドポイント - `streamText` + `Output.object` |
+| `components/script-editor.tsx` | 入力UI - `useObject` でストリーミング受信 |
+| `components/streaming-preview.tsx` | ストリーミング中のプレビュー表示 |
+| `components/novel-player.tsx` | ビジュアルノベル再生 - タイプライター効果、履歴、自動再生 |
+| `lib/providers/bedrock-providers.ts` | Amazon Bedrock プロバイダー設定 |
+
+### Episode JSON 構造
+
+```typescript
+Episode {
+  episode_id: string
+  title: string
+  assets: {
+    characters: { [id]: { name, default_image_url, emotion_images } }
+    backgrounds: { [id]: { name, url } }
+  }
+  script: ScriptFrame[]  // dialogue | narration | effect
+}
+```
+
+### UI コンポーネント
+
+- shadcn/ui (new-york スタイル) - `components/ui/`
+- Framer Motion - アニメーション
+- Lucide React - アイコン
+
+## 環境変数
+
+AI SDK が Bedrock 認証情報を使用 (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION)
+
+## Kiro ワークフロー
+
+仕様駆動開発を採用。詳細は `.kiro/` を参照。
